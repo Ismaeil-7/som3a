@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">      
+<title>عرض دوري الملوك</title>
+    <!-- تم حذف Tailwind CDN: الاعتماد الآن على Pure CSS فقط -->
+
+    <!--
+    ================================================
+    قـسـم CSS (الـتـصـمـيـم والأناقة - Pure CSS)
+    ================================================
+    -->
+   <style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+:root {
+ --neon: #00ffea;
+ --text: #ffffff;
+  --bg1: #0a0a0a;
+ --bg2: #1a1a1a;
+    /* 💡 متغيرات الألوان الإضافية للشرائح */
+    --color-gold: #FFD700; 
+    --color-blue: #3b82f6;
+    --bg-lighter: #2a2a2a;
+    --accent-color: var(--neon);
+ }
+  
+
+  body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: radial-gradient(circle at center, var(--bg1), var(--bg2));
+    background-size: 200% 200%;
+    animation: bgMove 10s ease-in-out infinite alternate;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* 💡 خلفية متحركة */
+  @keyframes bgMove {
+    0% { background-position: top left; }
+    100% { background-position: bottom right; }
+  }
+
+  /* 🔹 اللودر */
+  .loader {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 9999;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .loader .title {
+    font-size: 3em;
+    color: var(--neon);
+    text-shadow: 0 0 15px var(--neon);
+    animation: flicker 1.5s infinite alternate;
+  }
+  @keyframes flicker {
+    0% { opacity: 1; text-shadow: 0 0 15px var(--neon), 0 0 30px var(--neon); }
+    100% { opacity: 0.5; text-shadow: none; }
+  }
+
+  /* 🔹 الهيدر */
+  header {
+    background: rgba(0,0,0,0.6);
+    text-align: center;
+    padding: 25px 0;
+    border-bottom: 2px solid var(--neon);
+    box-shadow: 0 0 15px var(--neon);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2.8em;
+    color: var(--neon);
+    letter-spacing: 3px;
+    animation: glowPulse 2s infinite alternate;
+  }
+  @keyframes glowPulse {
+    from { text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon); }
+    to { text-shadow: 0 0 25px var(--neon), 0 0 50px var(--neon); }
+  }
+
+  /* 🔹 الكروت */
+  .container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 35px;
+    padding: 60px 20px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--neon);
+    border-radius: 15px;
+    padding: 25px;
+    width: 280px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,255,234,0.2);
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+    transition: all 0.5s ease;
+  }
+
+  .card.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .card:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px var(--neon), 0 0 50px var(--neon);
+  }
+
+  .card h2 {
+    color: var(--neon);
+    margin-bottom: 15px;
+  }
+
+  .card p {
+    color: #ccc;
+    line-height: 1.5;
+  }
+
+  /* ✨ حركة صغيرة عند المرور على النص */
+  .card:hover h2 {
+    animation: textWave 0.8s ease-in-out;
+  }
+  @keyframes textWave {
+    0% { letter-spacing: 1px; transform: scale(1); }
+    50% { letter-spacing: 3px; transform: scale(1.1); }
+    100% { letter-spacing: 1px; transform: scale(1); }
+  }
+
+  /* 🔹 الفوتر */
+  footer {
+    text-align: center;
+    padding: 25px;
+    border-top: 2px solid var(--neon);
+    color: var(--neon);
+    box-shadow: 0 -5px 20px rgba(0,255,234,0.3);
+    background: rgba(0,0,0,0.5);
+  }
+
+  footer span {
+    animation: glowPulse 3s infinite alternate;
+  }
+
+/*
+ * ================================================
+ * 🌟 تنسيقات الشرائح والهيكل الرئيسي (Slides & Structure)
+ * ================================================
+ */
+
+/* 🔹 تنسيق جميع الشرائح (Slide) */
+.slide {
+ position: relative;
+ padding: 80px 40px;
+ margin: 40px auto;
+ max-width: 1200px; /* تحديد عرض مناسب */
+ min-height: 50vh; 
+ background: rgba(255, 255, 255, 0.03); 
+ border-radius: 20px;
+ border: 1px solid rgba(0,255,234,0.3);
+ backdrop-filter: blur(5px);
+ box-shadow: 0 0 30px rgba(0,255,234,0.1);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ text-align: right; /* للعربية */
+}
+
+/* 🔹 تنسيق العنوان داخل الشريحة */
+.slide-title {
+ font-size: 2.2em;
+ color: var(--text);
+ text-align: center;
+ padding-bottom: 10px;
+ margin-bottom: 40px;
+ border-bottom: 3px solid; 
+ width: fit-content;
+ margin-left: auto;
+ margin-right: auto;
+ text-shadow: 0 0 10px rgba(0,255,234,0.7);
+}
+
+/* 🔹 تنسيقات الشريحة 1 (العنوان) */
+.logo-text {
+ font-size: 4em;
+ color: var(--color-gold);
+ text-shadow: 0 0 15px var(--color-gold), 0 0 30px rgba(255,215,0,0.5);
+ margin: 10px 0;
+}
+.accent-color {
+ color: var(--accent-color);
+ font-weight: 500;
+}
+.slide1-logo-container {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ margin-bottom: 20px;
+}
+
+/* 🔹 تنسيقات الشريحة 2 (القواعد الأساسية) */
+.metrics-grid {
+ display: flex;
+ justify-content: center;
+ gap: 30px;
+ flex-wrap: wrap;
+ text-align: center;
+ width: 100%;
+}
+.metric-card {
+ background: rgba(255, 255, 255, 0.08);
+ padding: 30px;
+ border-radius: 10px;
+ border-left: 5px solid var(--color-blue);
+ width: 45%;
+ min-width: 250px;
+ box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+}
+
+/* 🔹 تنسيقات الشريحة 3 (هيكلية المباراة) */
+.structure-grid {
+ display: flex;
+ justify-content: space-around;
+ flex-wrap: wrap;
+ gap: 30px;
+ width: 100%;
+}
+.structure-card {
+ background: rgba(0, 0, 0, 0.3);
+ padding: 30px;
+ border-radius: 15px;
+ border: 1px solid var(--color-blue);
+ box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+ flex: 1;
+ min-width: 300px;
+}
+.list-item {
+ display: flex;
+ justify-content: space-between;
+ padding: 8px 0;
+ border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+}
+.full-team-box {
+ font-size: 1.5rem;
+ font-weight: bold;
+ padding: 15px;
+ background: rgba(0,255,234,0.1);
+ border-radius: 8px;
+ border: 2px dashed var(--neon);
+ text-align: center;
+}
+
+/* 🔹 تنسيقات الشريحة 4 (البطاقات الخاصة) */
+.power-cards-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+ gap: 30px;
+ width: 100%;
+ text-align: right;
+}
+.card-option {
+ padding: 25px;
+ border-radius: 12px;
+ transition: transform 0.3s, box-shadow 0.3s;
+ cursor: pointer;
+}
+.card-option h3 {
+ margin-top: 0;
+ color: var(--text);
+ font-size: 1.5rem;
+}
+.card-manager { border: 2px solid var(--color-gold); background: rgba(255, 215, 0, 0.1); }
+.card-joker { border: 2px solid #DC2626; background: rgba(220, 38, 38, 0.1); }
+.card-double { border: 2px solid var(--color-blue); background: rgba(59, 130, 246, 0.1); }
+.card-option:hover {
+ transform: translateY(-5px);
+ box-shadow: 0 10px 30px rgba(0, 255, 234, 0.3);
+}
+
+/* 🔹 تنسيقات الشريحة 5 (الجداول) */
+.table-custom {
+ width: 90%;
+ margin: 40px auto;
+ border-collapse: collapse;
+ background: rgba(0,0,0,0.4);
+ border: 2px solid var(--neon);
+ box-shadow: 0 0 15px var(--neon);
+}
+.table-custom th, .table-custom td {
+ border: 1px solid rgba(255,255,255,0.2);
+ padding: 15px;
+ text-align: center;
+}
+.table-custom th {
+ background-color: var(--neon);
+ color: var(--bg1);
+ font-size: 1.1em;
+ font-weight: bold;
+}
+
+/* 🔹 تنسيقات الشريحة 6 & 7 (أقسام الذكاء الاصطناعي) */
+.ai-section-container {
+ background: rgba(0, 0, 0, 0.5);
+ padding: 30px;
+ border-radius: 10px;
+ border: 1px solid rgba(255, 255, 255, 0.1);
+ width: 100%;
+}
+#scenarioInput, .tactic-card-button {
+ width: 100%;
+ padding: 12px;
+ margin-bottom: 15px;
+ border-radius: 8px;
+ box-sizing: border-box;
+}
+#scenarioInput {
+     background: var(--bg2);
+ color: var(--text);
+ border: 1px solid var(--color-gold);
+ resize: vertical;
+}
+.action-button {
+ background: var(--color-blue);
+ color: white;
+ border: none;
+ padding: 15px 25px;
+ border-radius: 8px;
+ cursor: pointer;
+ font-weight: bold;
+ font-size: 1.1em;
+ transition: background 0.3s, transform 0.2s;
+ margin-top: 10px;
+}
+.action-button:hover:not(:disabled) {
+ background: var(--neon);
+ color: var(--bg1);
+ transform: scale(1.02);
+}
+.action-button:disabled {
+ background: #555;
+ cursor: not-allowed;
+}
+.output-box {
+ margin-top: 20px;
+ padding: 20px;
+ border: 1px solid rgba(255, 255, 255, 0.1);
+ border-radius: 8px;
+ background: rgba(255, 255, 255, 0.05);
+ border-right: 5px solid; /* اللون يتغير حسب الشريحة */
+ text-align: right;
+}
+.tactic-buttons-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+ gap: 15px;
+ margin-bottom: 20px;
+}
+.tactic-card-button {
+ transition: all 0.2s;
+ font-weight: bold;
+ cursor: pointer;
+ border: none;
+}
+.btn-yellow { background: var(--color-gold); color: var(--bg1); }
+.btn-red { background: #DC2626; color: white; }
+.btn-blue { background: var(--color-blue); color: white; }
+
+
+/* 🔹 تنسيقات الشريحة 8 (الرؤية) */
+.vision-grid {
+ display: flex;
+ justify-content: space-around;
+ flex-wrap: wrap;
+ gap: 30px;
+ width: 100%;
+ margin-top: 20px;
+}
+.vision-card {
+ flex: 1;
+ min-width: 250px;
+ background: rgba(255, 255, 255, 0.08);
+ padding: 25px;
+ border-radius: 10px;
+ text-align: center;
+ border-bottom: 5px solid var(--neon);
+}
+
+/* 📱 تحديث Media Queries */
+@media (max-width: 768px) {
+.slide {
+ padding: 40px 20px;
+ }
+ .logo-text {
+ font-size: 3em;
+}
+ .metric-card, .structure-card {
+ width: 100%;
+ min-width: unset;
+}
+.table-custom {
+ font-size: 0.9em;
+ }
+}
+
+
+  /* 📱 MEDIA QUERIES */
+  @media (max-width: 768px) {
+    header h1 {
+      font-size: 2em;
+    }
+    .container {
+      flex-direction: column;
+      align-items: center;
+    }
+    .card {
+      width: 85%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .loader .title {
+      font-size: 2em;
+    }
+    .card h2 {
+      font-size: 1.3em;
+    }
+    .card p {
+      font-size: 0.9em;
+    }
+    footer {
+      font-size: 0.8em;
+    }
+  }
+
+/*
+ * ================================================
+ * 🌟 تنسيقات الشريحة 9 (Owner Contact Card)
+ * ================================================
+ */
+.owner-contact-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--color-gold);
+    border-radius: 15px;
+    padding: 30px;
+    width: 80%;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    margin-top: 20px;
+}
+
+.profile-info {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.profile-avatar {
+    font-size: 3em;
+    color: var(--color-gold);
+    margin-bottom: 10px;
+}
+
+.contact-links {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.contact-links h4 {
+    color: var(--neon);
+    font-size: 1.2em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 5px var(--neon);
+}
+
+.contact-button {
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: background-color 0.3s, transform 0.2s;
+    font-size: 1.1em;
+    display: block;
+}
+
+.btn-email {
+    background-color: var(--color-blue);
+    color: white;
+    border: 1px solid var(--color-blue);
+}
+
+.btn-email:hover {
+    background-color: transparent;
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+    transform: scale(1.03);
+}
+
+.btn-instagram {
+    /* تدرج الألوان المستوحى من انستجرام */
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #9919b7, #4c68d7);
+    color: white;
+    border: 2px solid #fff; /* حدود بيضاء لتأثير الكاميرا */
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); /* إضاءة خفيفة */
+}
+
+.btn-instagram:hover {
+    /* عند المرور، نقوم بعكس التأثير أو جعله أكثر إضاءة */
+    background: transparent;
+    border-color: #f09433;
+    color: #f09433;
+    transform: scale(1.03);
+    box-shadow: 0 0 20px #f09433;
+}
+
+/* 📱 تحديث Media Queries: لجعل البطاقة أصغر على الجوالات */
+@media (max-width: 768px) {
+    .owner-contact-card {
+        width: 95%;
+        padding: 20px;
+    }
+}
+
+
+
+
+    </style>
+</head>
+
+
+<!--
+================================================
+قـسـم HTML (الهيكل والمحتوى) - تم استبدال فئات Tailwind بفئات CSS خالصة
+================================================
+-->
+<div id="presentation-container">
+
+    <!-- الشريحة 1: العنوان والشعار -->
+    <section class="slide" id="slide1">
+        <div class="absolute inset-0 bg-cover bg-center opacity-10" style="background-image: url('https://placehold.co/1920x1080/0d1117/3b82f6?text=Kings+League+Background');"></div>
+        
+        <div class="w-full max-w-4xl mx-auto z-10">
+            <div class="slide1-logo-container">
+                <!-- أيقونة تاج -->
+                <img src="assets/logo.png" width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; margin: 0 0.5rem;">
+                    <path d="M12 5s3 2 7 2 3 2 3 7-5 2-7 2-3 2-3 7"/>
+                    <path d="M12 5s-3 2-7 2-3 2-3 7 5 2 7 2 3 2 3 7"/>
+                    <path d="M12 5s-3-2-7-2-3-2-3-7 5-2 7-2 3-2 3-7"/>
+                    <path d="M12 5s3-2 7-2 3-2 3-7-5-2-7-2-3-2-3-7"/>
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M5 12l.5-1 1-1 .5-1"/>
+                    <path d="M19 12l-.5-1-1-1-.5-1"/>
+                </svg>
+                <!-- أيقونة كرة قدم -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="var(--color-blue)" stroke="var(--color-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; margin: 0 0.5rem;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a10 10 0 0 1 10 10"></path>
+                    <path d="M12 2a10 10 0 0 0 10 10"></path>
+                    <path d="M12 2a10 10 0 0 0-10 10"></path>
+                    <path d="M12 2a10 10 0 0 1-10 10"></path>
+                    <path d="M22 12A10 10 0 0 1 12 2"></path>
+                    <path d="M22 12A10 10 0 0 0 12 2"></path>
+                    <path d="M2 12A10 10 0 0 0 12 22"></path>
+                    <path d="M2 12A10 10 0 0 1 12 22"></path>
+                </svg>
+            </div>
+            <h1 class="logo-text">دوري الملوك</h1>
+            <h2 class="accent-color">كرة القدم بمفهوم جديد: الإثارة المتغيرة</h2>
+        </div>
+    </section>
+
+    <!-- الشريحة 2: القواعد الأساسية -->
+    <section class="slide" id="slide2">
+        <h2 class="slide-title" style="border-color: var(--color-blue);">القواعد والمقاييس الأساسية</h2>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <p class="text-2xl font-extrabold accent-color" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">مدة اللعب</p>
+                <p class="logo-text">20</p>
+                <p style="font-size: 1.25rem; color: #9ca3af;">دقيقة (شوطان مدة كل منهما 10 دقائق)</p>
+            </div>
+            <div class="metric-card">
+                <p class="text-2xl font-extrabold accent-color" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">تشكيلة الفريق</p>
+                <p class="logo-text">5</p>
+                <p style="font-size: 1.25rem; color: #9ca3af;">لاعبين أساسيين داخل الملعب</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- الشريحة 3: هيكلية وتدرج اللاعبين -->
+    <section class="slide" id="slide3">
+        <h2 class="slide-title" style="border-color: var(--color-blue);">هيكلية المباراة: التغيير المستمر</h2>
+        
+        <div class="structure-grid">
+            <!-- الشوط الأول -->
+            <div class="structure-card">
+                <h3 class="logo-text">الشوط الأول (10 دقائق)</h3>
+                <div style="margin-top: 1rem;">
+                    <div class="list-item">
+                        <span class="accent-color" style="font-weight: bold;">00:00 - 05:00</span>
+                        <span>2 ضد 2</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="accent-color" style="font-weight: bold;">05:01 - 10:00</span>
+                        <span>3 ضد 3</span>
+                    </div>
+                </div>
+            </div>
+            <!-- الشوط الثاني -->
+            <div class="structure-card">
+                <h3 class="logo-text">الشوط الثاني (10 دقائق)</h3>
+                <div class="full-team-box" style="margin-top: 2rem;">
+                    5 ضد 5 <span class="accent-color" style="font-size: 1.25rem; font-weight: 400;">نزول الفريق كاملاً مع البداية</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الشريحة 4: البطاقات الخاصة -->
+    <section class="slide" id="slide4">
+        <h2 class="slide-title" style="border-color: var(--color-blue);">البطاقات الخاصة: مفاتيح الحسم</h2>
+        <div class="power-cards-grid">
+
+            <!-- كارت جزاء المدير -->
+            <div class="card-option card-manager" data-card="جزاء المدير">
+                <h3>1. جزاء المدير</h3>
+                <p style="font-size: 1.125rem; color: #fef3c7;">مشاركة غير متوقعة!</p>
+                <p>وظيفة الكارت: <span style="font-weight: 900;">ينفذ مدير الفريق ضربة جزاء حاسمة لمساندة فريقه.</span></p>
+            </div>
+
+            <!-- كارت الجوكر -->
+            <div class="card-option card-joker" data-card="الجوكر">
+                <h3>2. الجوكر (طرد مؤقت)</h3>
+                <p style="font-size: 1.125rem; color: #fee2e2;">تغيير تكتيكي اضطراري.</p>
+                <p>وظيفة الكارت: <span style="font-weight: 900;">طرد أي لاعب من الفريق الآخر لمدة 5 دقائق.</span></p>
+            </div>
+
+            <!-- كارت الدابل -->
+            <div class="card-option card-double" data-card="الدابل">
+                <h3>3. الدابل (مضاعفة الأهداف)</h3>
+                <p style="font-size: 1.125rem; color: #dbeafe;">هجوم بكامل القوة!</p>
+                <p>وظيفة الكارت: <span style="font-weight: 900;">مضاعفة قيمة جميع الأهداف المسجلة لمدة 5 دقائق.</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- الشريحة 5: القواعد الانضباطية -->
+    <section class="slide" id="slide5">
+        <h2 class="slide-title" style="border-color: var(--color-blue);">العقوبات الانضباطية</h2>
+        
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th style="width: 33%;">المخالفة</th>
+                    <th style="width: 33%;">البطاقة</th>
+                    <th style="width: 33%;">العقوبة</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="accent-color" style="font-weight: bold;">إنذار (Yellow Card)</td>
+                    <td>صفراء</td>
+                    <td>خروج اللاعب لمدة ⚡5 دقائق⚡ تاركاً فريقه بنقص عددي.</td>
+                </tr>
+                <tr>
+                    <td class="logo-text" style="background-color: var(--bg-lighter); font-weight: bold;">طرد (Red Card)</td>
+                    <td style="background-color: var(--bg-lighter);">حمراء</td>
+                    <td style="background-color: var(--bg-lighter);">طرد اللاعب **نهائياً** من المباراة.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- الشريحة 6: مولد التكتيكات الإبداعية (Gemini Feature 2) -->
+    <section class="slide" id="slide6">
+        <h2 class="slide-title" style="border-color: var(--color-blue);">✨ مولد التكتيكات الإبداعية ✨</h2>
+        
+        <p style="font-size: 1.25rem; color: #9ca3af; margin-bottom: 1.5rem;">اختر إحدى البطاقات الخاصة لترى ثلاثة سيناريوهات تكتيكية متقدمة لاستخدامها بفاعلية في المباراة. (مدعوم من Gemini)</p>
+
+        <div class="ai-section-container">
+            <label style="display: block; font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem;" class="logo-text">اختر البطاقة التكتيكية:</label>
+            
+            <div class="tactic-buttons-grid">
+                <button onclick="selectCardForTactic('جزاء المدير', this)" class="tactic-card-button btn-yellow" data-card="جزاء المدير">جزاء المدير</button>
+                <button onclick="selectCardForTactic('الجوكر', this)" class="tactic-card-button btn-red" data-card="الجوكر">الجوكر (طرد مؤقت)</button>
+                <button onclick="selectCardForTactic('الدابل', this)" class="tactic-card-button btn-blue" data-card="الدابل">الدابل (مضاعفة الأهداف)</button>
+            </div>
+            
+            <button onclick="generateTactic()" id="generateTacticButton" class="action-button" disabled>
+                توليد 3 تكتيكات ✨
+            </button>
+
+            <div id="tacticLoadingIndicator" style="display: none; margin-top: 1rem; text-align: center; color: var(--color-blue); font-weight: bold;">
+                جاري توليد التكتيكات... (الذكاء الاصطناعي يفكر في الخطة)
+            </div>
+
+            <div id="tacticResultOutput" class="output-box" style="border-left-color: var(--color-blue); display: none;">
+                <h3 id="tacticResultTitle" class="accent-color" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.75rem;"></h3>
+                <p id="tacticResponseText" style="font-size: 1.125rem;"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- الشريحة 7: تحليل السيناريوهات بالذكاء الاصطناعي (Gemini Feature 1) -->
+    <section class="slide" id="slide7">
+        <h2 class="slide-title" style="border-color: var(--color-gold);">✨ محلل السيناريوهات التكتيكي ✨</h2>
+        
+        <p style="font-size: 1.25rem; color: #9ca3af; margin-bottom: 1.5rem;">أدخل سيناريو حكم أو تكتيكاً في المباراة، وسيقوم خبير القواعد المدعوم بالذكاء الاصطناعي بتحليله بناءً على قواعد دوري الملوك.</p>
+
+        <div class="ai-section-container">
+            <label for="scenarioInput" class="accent-color" style="display: block; font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem;">أدخل السيناريو:</label>
+            <textarea id="scenarioInput" rows="3" placeholder="مثال: حصل اللاعب رقم 10 على بطاقة صفراء في الدقيقة 7:00 من الشوط الأول. ما هو الوضع؟"></textarea>
+            
+            <button onclick="analyzeScenario()" id="analyzeButton" class="action-button">
+                تحليل السيناريو ✨
+            </button>
+
+            <div id="loadingIndicator" style="display: none; margin-top: 1rem; text-align: center; color: var(--color-blue); font-weight: bold;">
+                جاري التحليل... (قد يستغرق بضع ثوانٍ)
+            </div>
+
+            <div id="resultOutput" class="output-box" style="border-left-color: var(--color-gold); display: none;">
+                <h3 class="logo-text" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.75rem;">نتيجة التحليل:</h3>
+                <p id="responseText" style="font-size: 1.125rem;"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- الشريحة 8: الرؤية والهدف -->
+    <section class="slide" id="slide8" style="align-items: center; text-align: center; padding: 4rem;">
+        <h2 class="logo-text" style="font-size: 3.75rem; font-weight: bold; margin-bottom: 2rem;">لماذا دوري الملوك؟</h2>
+        <div class="vision-grid">
+            <div class="vision-card">
+                <h3 class="accent-color" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.75rem;">إثارة قصوى</h3>
+                <p style="font-size: 1.125rem; color: #9ca3af;">مباراة سريعة ومضغوطة تجعل كل ثانية مهمة.</p>
+            </div>
+            <div class="vision-card">
+                <h3 class="logo-text" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.75rem;">عمق تكتيكي</h3>
+                <p style="font-size: 1.125rem; color: #9ca3af;">التغيير المستمر في الأعداد يتطلب خططاً مرنة وإبداعية.</p>
+            </div>
+            <div class="vision-card">
+                <h3 class="accent-color" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.75rem;">محتوى فريد</h3>
+                <p style="font-size: 1.125rem; color: #9ca3af;">البطاقات الخاصة تضمن محتوى درامي ولقطات لا تُنسى.</p>
+            </div>
+        </div>
+        <div style="margin-top: 3rem;">
+            <p style="font-size: 1.5rem; color: white; font-weight: 800;">الهدف: إعادة تعريف كرة القدم المصغرة لتكون الرياضة الأكثر حماسًا في العالم.</p>
+        </div>
+    </section>
+
+   
+<section class="slide" id="slide9" style="min-height: 40vh;">
+ <h2 class="slide-title" style="border-color: var(--color-gold);">
+    ⚜️ About US ⚜️
+ </h2>
+ 
+ <div class="owner-contact-card">
+ 
+ <div class="profile-info">
+ <div class="profile-avatar">👤</div>
+ <h3 class="logo-text" style="font-size: 2em; margin-bottom: 5px;">Ismail Muhmd Ismail</h3>
+ <p class="accent-color" style="font-size: 1.1em;">مطور هذا العرض التقديمي التفاعلي</p>
+ </div>
+
+ <p style="color: #ccc; margin: 20px 0;">
+ أهلاً! هذا العرض تم تصميمه لتوضيح قواعد دوري الملوك.
+ </p>
+
+ <div class="contact-links">
+ <h4>للتواصل واقتراح التحسينات:</h4>
+  <a 
+     href="mailto:asmaylaltwap41@gmail.com?subject=استفسار%20بخصوص%20عرض%20دوري%20الملوك%20(Gemini)&body=مرحباً،%20أود%20التواصل%20بخصوص%20..." 
+    class="contact-button btn-email"
+    >
+ 📧 البريد الإلكتروني
+ </a>
+ <a href="https://www.instagram.com/ismaillmuhmd?igsh=N28xZms3Y2hnZmJv" target="_blank" class="contact-button btn-instagram">
+ 🌐  موقع شخصي
+ </a>
+ </div>
+ </div>
+ </section>
+</div>
+
+</div>
+
+<!--
+================================================
+قـسـم JAVASCRIPT (الـمـنـطـق والتفاعل) - تم إزالة type="module" و Firebase
+================================================
+-->
+<script>
+    // --- Gemini API Settings and Prompts ---
+    // NOTE: This API Key is set to empty for local running. 
+    // In this Canvas environment, the key is automatically provided at runtime.
+    const apiKey = "AIzaSyDPrxChFPlT-zfKhmQiJP-0yzw4maH6N_s"; 
+    const LLM_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const TTS_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+    let selectedCard = null; 
+
+    // Prompts remain the same (in Arabic)
+    const ANALYZE_SCENARIO_PROMPT = `
+        أنت حكم خبير ومحلل لقواعد "دوري الملوك". مهمتك هي تحليل السيناريو الذي يقدمه المستخدم وتوضيح الحكم أو التكتيك المناسب بدقة، مع ذكر القاعدة المحددة من الجدول أدناه.
+        ... (Prompt content is truncated for brevity)
+    `;
+
+    const GENERATE_TACTIC_PROMPT = `
+        أنت مدرب تكتيكي خبير في "دوري الملوك". مهمتك هي توليد 3 تكتيكات متقدمة وإبداعية لاستخدام البطاقة الخاصة **"{CARD_NAME}"**. يجب أن يكون كل تكتيك مفصلاً ومرتبطاً بـ **سيناريو زمني مختلف** في المباراة (الشوط الأول 2v2، الشوط الأول 3v3، أو الشوط الثاني 5v5).
+        ... (Prompt content is truncated for brevity)
+    `;
+
+    // --- Utility Functions for TTS (PCM to WAV conversion) ---
+
+    function base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate) {
+        const numChannels = 1;
+        const bytesPerSample = 2; 
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRate * blockAlign;
+
+        const pcmDataLength = pcm16.length * bytesPerSample;
+        const buffer = new ArrayBuffer(44 + pcmDataLength);
+        const view = new DataView(buffer);
+        let offset = 0;
+
+        view.setUint32(offset, 0x52494646, false); // "RIFF"
+        offset += 4;
+        view.setUint32(offset, 36 + pcmDataLength, true); // ChunkSize
+        offset += 4;
+        view.setUint32(offset, 0x57415645, false); // "WAVE"
+        offset += 4;
+
+        view.setUint32(offset, 0x666d7420, false); // "fmt "
+        offset += 4;
+        view.setUint32(offset, 16, true); // Subchunk1Size
+        offset += 4;
+        view.setUint16(offset, 1, true); // AudioFormat (1 for PCM)
+        offset += 2;
+        view.setUint16(offset, numChannels, true);
+        offset += 2;
+        view.setUint32(offset, sampleRate, true);
+        offset += 4;
+        view.setUint32(offset, byteRate, true);
+        offset += 4;
+        view.setUint16(offset, blockAlign, true);
+        offset += 2;
+        view.setUint16(offset, bytesPerSample * 8, true); // BitsPerSample (16)
+        offset += 2;
+
+        view.setUint32(offset, 0x64617461, false); // "data"
+        offset += 4;
+        view.setUint32(offset, pcmDataLength, true); // Subchunk2Size
+        offset += 4;
+
+        for (let i = 0; i < pcm16.length; i++, offset += bytesPerSample) {
+            view.setInt16(offset, pcm16[i], true);
+        }
+
+        return new Blob([view], { type: 'audio/wav' });
+    }
+
+    // --- Gemini API Wrapper Functions ---
+
+    async function generateContentWithRetry(payload) {
+        const MAX_RETRIES = 5;
+        let delay = 1000;
+
+        for (let i = 0; i < MAX_RETRIES; i++) {
+            try {
+                // *** التعديل: إزالة التحقق من المفتاح لتشغيل Gemini API في بيئة Canvas ***
+                // عند التشغيل في Canvas، يتم توفير المفتاح تلقائيا عبر الوكيل.
+                // إذا كنت تشغل هذا الكود محلياً، فيجب عليك وضع مفتاحك الفعلي هنا:
+                // if (apiKey === "") { throw new Error("API Key is missing. Please set your actual key in the script."); }
+                
+                const response = await fetch(LLM_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    return response.json();
+                }
+
+                if (response.status === 429 || response.status >= 500) {
+                    if (i < MAX_RETRIES - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; 
+                        continue;
+                    }
+                }
+                
+                const errorBody = await response.json();
+                throw new Error(`API error ${response.status}: ${JSON.stringify(errorBody)}`);
+
+            } catch (error) {
+                console.error("Fetch or API call failed:", error);
+                if (i === MAX_RETRIES - 1) throw error;
+            }
+        }
+    }
+
+    async function generateTTS(text) {
+        try {
+            // *** التعديل: إزالة التحقق من المفتاح لتشغيل TTS API في بيئة Canvas ***
+            // if (apiKey === "") { console.error("TTS failed: API Key is missing."); return; }
+
+            const ttsPayload = {
+                contents: [{
+                    parts: [{ text: text }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Rasalgethi" } 
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const ttsResponse = await fetch(TTS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ttsPayload)
+            });
+
+            const ttsResult = await ttsResponse.json();
+            const part = ttsResult?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000;
+                
+                const pcmData = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmData);
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                
+                const audioUrl = URL.createObjectURL(wavBlob);
+                const audioPlayer = new Audio(audioUrl);
+                audioPlayer.play().catch(e => console.error("Error playing audio:", e));
+            } else {
+                console.warn("TTS audio data not found or format incorrect.");
+            }
+        } catch (error) {
+            console.error("Error generating TTS:", error);
+        }
+    }
+
+    // --- Feature 1: Scenario Analyzer Logic ---
+
+    window.analyzeScenario = async function() {
+        const inputElement = document.getElementById('scenarioInput');
+        const outputElement = document.getElementById('resultOutput');
+        const responseTextElement = document.getElementById('responseText');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const analyzeButton = document.getElementById('analyzeButton');
+
+        const userScenario = inputElement.value.trim();
+
+        if (!userScenario) {
+            responseTextElement.textContent = "الرجاء إدخال سيناريو للتحليل.";
+            outputElement.style.display = 'block';
+            return;
+        }
+
+        analyzeButton.disabled = true;
+        loadingIndicator.style.display = 'block';
+        outputElement.style.display = 'none';
+        responseTextElement.textContent = '';
+        
+        try {
+            const systemPrompt = ANALYZE_SCENARIO_PROMPT.replace('{USER_SCENARIO}', userScenario);
+
+            const payload = {
+                contents: [{ parts: [{ text: userScenario }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                tools: [{ "google_search": {} }] 
+            };
+
+            const result = await generateContentWithRetry(payload);
+
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "تعذر تحليل السيناريو. الرجاء المحاولة مرة أخرى.";
+            responseTextElement.textContent = text;
+            outputElement.style.display = 'block';
+
+            generateTTS(text);
+
+        } catch (error) {
+            responseTextElement.textContent = "حدث خطأ أثناء الاتصال بخادم التحليل: " + error.message;
+            outputElement.style.display = 'block';
+            console.error(error);
+        } finally {
+            analyzeButton.disabled = false;
+            loadingIndicator.style.display = 'none';
+        }
+    };
+
+    // --- Feature 2: Tactic Generator Logic ---
+
+    window.selectCardForTactic = function(cardName, buttonElement) {
+        selectedCard = cardName;
+        const buttons = document.querySelectorAll('.tactic-card-button');
+        const generateButton = document.getElementById('generateTacticButton');
+
+        buttons.forEach(btn => btn.style.border = 'none');
+        buttonElement.style.border = '4px solid var(--color-gold)';
+        buttonElement.style.boxShadow = '0 0 10px var(--color-gold)';
+        
+        generateButton.disabled = false;
+    };
+
+    window.generateTactic = async function() {
+        if (!selectedCard) return;
+
+        const generateButton = document.getElementById('generateTacticButton');
+        const loadingIndicator = document.getElementById('tacticLoadingIndicator');
+        const outputElement = document.getElementById('tacticResultOutput');
+        const responseTextElement = document.getElementById('tacticResponseText');
+        const titleElement = document.getElementById('tacticResultTitle');
+
+        generateButton.disabled = true;
+        loadingIndicator.style.display = 'block';
+        outputElement.style.display = 'none';
+        responseTextElement.textContent = '';
+        titleElement.textContent = '';
+
+        try {
+            const userQuery = `توليد 3 تكتيكات متقدمة للبطاقة: ${selectedCard}`;
+            const systemPrompt = GENERATE_TACTIC_PROMPT.replace(/{CARD_NAME}/g, selectedCard);
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const result = await generateContentWithRetry(payload);
+
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || `تعذر توليد تكتيكات لـ ${selectedCard}. الرجاء المحاولة مرة أخرى.`;
+            
+            titleElement.textContent = `التكتيكات المتقدمة لبطاقة: ${selectedCard}`;
+            responseTextElement.textContent = text;
+            outputElement.style.display = 'block';
+
+            generateTTS(text); 
+
+        } catch (error) {
+            responseTextElement.textContent = "حدث خطأ أثناء توليد التكتيكات: " + error.message;
+            outputElement.style.display = 'block';
+            console.error(error);
+        } finally {
+            generateButton.disabled = false;
+            loadingIndicator.style.display = 'none';
+        }
+    };
+</script>
+
+  <!-- ⚙️ JAVASCRIPT SECTION START -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const loader = document.getElementById('loader');
+      const cards = document.querySelectorAll('.card');
+
+      // إخفاء شاشة التحميل بعد 2.5 ثانية
+      setTimeout(() => {
+        loader.classList.add('hidden');
+
+        // إظهار الكروت بتأثير تدريجي
+        cards.forEach((card, index) => {
+          setTimeout(() => {
+            card.classList.add('show');
+          }, index * 300);
+        });
+
+      }, 2500);
+    });
+  </script>
+  <!-- ⚙️ JAVASCRIPT SECTION END -->
+</body>
+
+</body>
+</html>
